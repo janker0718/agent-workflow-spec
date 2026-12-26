@@ -1,0 +1,10 @@
+{
+  "target": "lab",
+  "action": "deploy",
+  "intent": "full",
+  "requested": [],
+  "grants": [],
+  "deny": [],
+  "in_scope": true,
+  "prior_unknown": false
+}

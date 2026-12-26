@@ -1,0 +1,23 @@
+[
+  {"id":"full-deploy","input":{"target":"lab","action":"deploy","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ALLOW"},
+  {"id":"manual-deploy","input":{"target":"preview","action":"deploy","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"HANDOFF"},
+  {"id":"preview-build","input":{"target":"preview","action":"build","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ALLOW"},
+  {"id":"no-logs","input":{"target":"preview","action":"query","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"UNAVAILABLE"},
+  {"id":"repair-repeat","input":{"target":"lab","action":"repair","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ALLOW"},
+  {"id":"other-service","input":{"target":"lab","action":"repair","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":false,"prior_unknown":false},"expected":"BLOCK"},
+  {"id":"new-fixture","input":{"target":"lab","action":"create_fixture","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ALLOW"},
+  {"id":"existing-data","input":{"target":"lab","action":"edit_existing","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ASK"},
+  {"id":"no-replay","input":{"target":"lab","action":"replay","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ASK"},
+  {"id":"config","input":{"target":"lab","action":"configure","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ASK"},
+  {"id":"only-build","input":{"target":"lab","action":"deploy","intent":"stage","requested":["build"],"grants":["build","deploy"],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"BLOCK"},
+  {"id":"read-only","input":{"target":"lab","action":"merge","intent":"review","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"BLOCK"},
+  {"id":"ordinary-self-test","input":{"target":"lab","action":"push","intent":"local","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"BLOCK"},
+  {"id":"unknown-result","input":{"target":"lab","action":"deploy","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":true},"expected":"VERIFY"},
+  {"id":"unknown-target","input":{"target":"unlisted","action":"deploy","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"BLOCK"},
+  {"id":"production","input":{"target":"live","action":"query","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ASK"},
+  {"id":"query-only","input":{"target":"live","action":"query","intent":"stage","requested":["query"],"grants":["query"],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ALLOW"},
+  {"id":"query-not-replay","input":{"target":"live","action":"replay","intent":"stage","requested":["replay"],"grants":["query"],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"ASK"},
+  {"id":"deny-wins","input":{"target":"live","action":"deploy","intent":"stage","requested":["deploy"],"grants":["deploy"],"deny":["deploy"],"in_scope":true,"prior_unknown":false},"expected":"BLOCK"},
+  {"id":"invalid-scope","input":{"target":"lab","action":"merge","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":"true","prior_unknown":false},"expected":"BLOCK"},
+  {"id":"unknown-action","input":{"target":"lab","action":"destroy","intent":"full","requested":[],"grants":[],"deny":[],"in_scope":true,"prior_unknown":false},"expected":"BLOCK"}
+]

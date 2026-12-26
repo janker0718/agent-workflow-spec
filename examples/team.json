@@ -1,0 +1,48 @@
+{
+  "version": "0.5.1",
+  "full_actions": [
+    "push",
+    "merge",
+    "build",
+    "deploy",
+    "verify",
+    "repair",
+    "create_fixture",
+    "query"
+  ],
+  "targets": {
+    "lab": {
+      "branch": "integration",
+      "production": false,
+      "capabilities": {
+        "push": "auto",
+        "merge": "auto",
+        "build": "auto",
+        "deploy": "auto",
+        "verify": "auto",
+        "repair": "auto",
+        "create_fixture": "auto",
+        "query": "auto"
+      }
+    },
+    "preview": {
+      "branch": "staging",
+      "production": false,
+      "capabilities": {
+        "push": "auto",
+        "merge": "auto",
+        "build": "auto",
+        "deploy": "manual"
+      }
+    },
+    "live": {
+      "branch": "stable",
+      "production": true,
+      "capabilities": {
+        "query": "auto",
+        "deploy": "auto",
+        "replay": "auto"
+      }
+    }
+  }
+}

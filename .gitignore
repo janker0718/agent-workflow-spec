@@ -1,0 +1,36 @@
+team.local.json
+*.local.json
+*.local.md
+.private/
+my-kit/
+.env
+.env.*
+__pycache__/
+.venv/
+runs/
+*.zip
+
+# Local artifacts and credentials
+dist/
+build/
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
+*.local.toml
+*.local.yaml
+*.local.yml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local agent configuration and credentials
+.codex/
+.gemini/
+.claude/
+.agent-workflow/
+auth.json
+credentials.json

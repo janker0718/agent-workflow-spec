@@ -1,0 +1,58 @@
+{
+  "base": {
+    "version": "0.5.1",
+    "full_actions": [
+      "build",
+      "deploy",
+      "verify",
+      "query"
+    ],
+    "targets": {
+      "lab": {
+        "production": false,
+        "branch": "integration",
+        "capabilities": {
+          "build": "auto",
+          "deploy": "auto",
+          "verify": "auto",
+          "query": "auto"
+        }
+      },
+      "live": {
+        "production": true,
+        "branch": "stable",
+        "capabilities": {
+          "query": "auto",
+          "deploy": "auto"
+        }
+      }
+    }
+  },
+  "layers": {
+    "team": {
+      "deny": [
+        "force_push"
+      ],
+      "limits": {
+        "lab": {
+          "deploy": "manual"
+        }
+      }
+    },
+    "project": {
+      "full_actions": [
+        "build",
+        "deploy",
+        "verify"
+      ],
+      "limits": {
+        "lab": {
+          "deploy": "auto"
+        }
+      },
+      "deny": [
+        "replay"
+      ]
+    }
+  }
+}
