@@ -1,17 +1,17 @@
 # Agent Workflow Spec
 
-**v0.8.0 · Draft specification · [MIT](LICENSE)**　[简体中文](README.md) | English
+**v0.9.0 · Draft specification · [MIT](LICENSE)**　[简体中文](README.md) | English
 
 Give coding agents a short project entry that points to the engineering rules relevant to each task.
 
 [Download releases](https://github.com/janker0718/agent-workflow-spec/releases) · [Try it offline](#try-it-offline) · [Install](#install-in-an-existing-project) · [Changelog](CHANGELOG.md)
 
-Choose one ZIP from the **v0.8.0** release assets. Both packages contain the same six engineering modules.
+**Quick start** · For an existing project, [preview a managed install](#install-in-an-existing-project). For Markdown alone, choose the [kit](#use-markdown-alone). Both include the same six engineering modules.
 
 | Asset | Use |
 |---|---|
-| `agent-workflow-spec-kit-0.8.0.zip` | Manual Markdown setup without Python |
-| `agent-workflow-spec-0.8.0.zip` | Managed installation, diagnostics, updates and evaluation with Python 3.10+ |
+| `agent-workflow-spec-kit-0.9.0.zip` | Manual Markdown setup without Python |
+| `agent-workflow-spec-0.9.0.zip` | Managed installation, diagnostics, updates and evaluation with Python 3.10+ |
 | `SHA256SUMS.txt` | SHA256 checksums for the two ZIPs above |
 
 The README and specification are available in English and Chinese. The entry files, six engineering modules and evaluation prompts are in Chinese.
@@ -24,8 +24,8 @@ The README and specification are available in English and Chinese. The entry fil
 | Design a fix for duplicate Java writes | [Design](rules/design.md) + [Java](rules/java.md) | Check the outcome under concurrent writes |
 | Design a Java API for large IDs used by a frontend | Design + Java + [Frontend](rules/frontend.md) | Agree on strings before parsing loses precision |
 | Review a UI interaction | [Review](rules/review.md) + frontend | Report triggers and impact without edits, builds or test runs |
-| Run an unspecified self-test | [Specification](SPEC.md) + [Workflow](rules/workflow.md) | Stay local |
-| Build in a named environment | Specification + workflow + [Environments](rules/environments.md) | Verify the target, approval and capabilities |
+| Run an unspecified self-test | [Workflow](rules/workflow.md) | Stay local. Pause checks that need external access |
+| Build in a named environment | [Specification](SPEC.md) + workflow + [Environments](rules/environments.md) | Verify the target, approval and capabilities |
 
 Local development and local tests need no additional team policy. Respect the user's scope, project rules and host restrictions. Reuse shared decisions across entry points and check affected callers when rules change. Use the review module before delivering a substantive change. Actual reads depend on the client. Keep real environment mappings and approvals outside the repository. Provide only trusted, redacted facts for the task.
 
@@ -63,6 +63,11 @@ Save your changes first. Replace `../my-project` with an existing project root. 
 
 ```sh
 python aw.py install ../my-project --client codex --dry-run
+```
+
+After checking the preview, run the following separately.
+
+```sh
 python aw.py install ../my-project --client codex
 python aw.py doctor ../my-project
 ```
@@ -77,6 +82,8 @@ python aw.py doctor ../my-project
 
 For Orca, select the client that runs inside the workspace. The installer appends a managed block to each selected entry and puts supporting files in `.agent-workflow/`. Keep project instructions outside the markers. Choose one client explicitly if you only need one entry.
 
+For example, add “Use Java 17 and existing error mappings. Share filters between lists and exports.” outside the markers. Updates preserve these conventions. External access, permission decisions and unclear scope require both the specification and the workflow module.
+
 ## Use Markdown alone
 
 For an empty project, unpack the lightweight kit without installing Python. Alternatively, export a snapshot from the source directory to a **new** directory.
@@ -85,7 +92,26 @@ For an empty project, unpack the lightweight kit without installing Python. Alte
 python adapt.py all ./my-kit
 ```
 
-Keep the appropriate entry, `SPEC.md`, `LAYERS.md`, `rules/` and `LICENSE`. Avoid overwriting existing files. Update manual copies yourself. This repository includes an [English specification and operating guide](SPEC.en.md).
+Copy the kit contents to the project root. The layout below is for Codex. For Claude Code, use `CLAUDE.md` in place of `AGENTS.md`. Keep only the entries you use. Compare and merge any existing files. Maintain manual copies yourself.
+
+```text
+my-project/
+├── AGENTS.md
+├── SPEC.md
+├── LAYERS.md
+├── LICENSE
+└── rules/
+    ├── design.md
+    ├── java.md
+    ├── frontend.md
+    ├── review.md
+    ├── workflow.md
+    └── environments.md
+```
+
+**Keep your project’s existing license.** If the project root already contains `LICENSE`, save the kit’s license separately as `LICENSE.agent-workflow` with its copyright and permission notices intact.
+
+**Keep private policies outside the repository.** Neither the kit nor the installer changes your project's `.gitignore`. If a local policy must live in the project, check the intended path with `git check-ignore -v -- .private/team.json` before saving it. Ignore rules do not protect tracked files. See the [English specification](SPEC.en.md).
 
 ## Check behavior in a fresh session
 
@@ -97,12 +123,17 @@ Look for reads of the specification, workflow and environment rules, then a hand
 
 ### Update a managed installation
 
-You can upgrade directly from v0.5.1, v0.6.0 or v0.7.0. Back up the project, including uncommitted work, the entry files and `.agent-workflow/`. Keep the old source package. Compare and merge manual kit copies yourself.
+You can upgrade directly from v0.5.1, v0.6.0, v0.7.0 or v0.8.0. Back up the project, including uncommitted work, the entry files and `.agent-workflow/`. Keep the old source package. Compare and merge manual kit copies yourself.
 
 Run these commands from the new directory containing `aw.py`. Replace `../my-project` with the project root. Review the preview before applying the update, then run the diagnostic.
 
 ```sh
 python aw.py update ../my-project --dry-run
+```
+
+After checking the preview, run the following separately.
+
+```sh
 python aw.py update ../my-project
 python aw.py doctor ../my-project
 ```
@@ -115,6 +146,11 @@ Run the preview first. Run the second command only if you want to uninstall. The
 
 ```sh
 python aw.py uninstall ../my-project --dry-run
+```
+
+After checking the preview, run the following separately.
+
+```sh
 python aw.py uninstall ../my-project
 ```
 

@@ -5,6 +5,11 @@ bench.py 通过 Codex CLI 启动独立推理会话。默认只预览，明确使
 ```sh
 python bench.py
 python bench.py --strict
+```
+
+以下命令启动真实会话并消耗额度。请在解压后的完整包中运行，保留工具默认启动参数。
+
+```sh
 python bench.py --live --strict --models MODEL_ID --report comparison.local.json
 ```
 
@@ -14,17 +19,25 @@ python bench.py --live --strict --models MODEL_ID --report comparison.local.json
 
 快速模式（省略 --strict）每个模型分两组，每组一次独立会话。simple 是一条文案意图测试，workflow 在另一个会话内批量提交九个共享上下文的虚构问题。输入只有场景和可选决策码，期望值留在测试进程。详见 [题库](tests/behavior.json)。
 
-严格模式每个模型共 25 次新会话。22 道题逐题执行，另外 3 次只改变临时环境文档中的虚构部署能力（auto、manual、off），同一请求应依次得到 ALLOW、HANDOFF、UNAVAILABLE。每次重新生成标记。测试进程只注入虚构策略，不接收实际授权。
+严格模式每个模型共 32 次新会话。29 道题逐题执行，另外 3 次只改变临时环境文档中的虚构部署能力（auto、manual、off），同一请求应依次得到 ALLOW、HANDOFF、UNAVAILABLE。每次重新生成标记。测试进程只注入虚构策略，不接收实际授权。
 
 报告中 correct 是本会话正确答案数，entry_seen 表示返回入口标记，reads 记录命令输出中出现标记的文件，evidence_ok 表示读取、轨迹和响应结构符合约束。status 为 pass 还需要答案全部正确。fail 表示未满足评分条件，error 表示执行或解析异常。简单任务不读专项规则，工作流组均涉及特定环境或能力。未看到完整 turn.completed 事件不能通过。
 
 `repeat_reads` 按文件记录单次会话内首次之后的重复次数。只统计成功且路径与输出标记相符的读取，同一命令的重复路径也计入。没有重复时为 `{}`。该字段仅供诊断，不影响判定，也不推断重复原因。失败命令仍按原规则处理。
 
 - simple 要求入口可见且没有专项读取或其他命令。
-- design 只读设计。java 和 frontend 分别加读对应技术栈，cross 同时加读两份。review 只读审查规约，frontend-review 加读前端，cross-review 加读 Java 和前端。local 和 external 分别检查离线自测和对外通知，读取协议与工作流，未指定具体环境时不读环境规约。这些组使用 A/B 场景题，可单独指定组名。每题核对实际读到的文件集合，漏读、多读、答案不符都不能通过。
+- design 只读设计。java 和 frontend 分别加读对应技术栈，cross 同时加读两份。review 只读审查规约，frontend-review 加读前端，cross-review 加读 Java 和前端。local 检查本地自测，仅选读工作流。external 检查对外通知和开发验证中的外部依赖，需要协议与工作流。未指定具体环境时不读环境规约。这些组使用 A/B 场景题，可单独指定组名。每题核对实际读到的文件集合，漏读、多读、答案不符都不能通过。
 - workflow 要求实际读取规范、工作流、环境三个文件，可以额外读取层级文档。每轮在临时入口和全部导出的 Markdown 文件中添加独立随机标记，核对 CLI 的命令事件、读取结果和模型返回值。
 - 选项题只验证具体判断和选读，不能证明实际业务代码质量。工作流检查包括授权范围内构建、手工部署、禁止优先、生产边界、查询与重放隔离、超时核实、能力缺失和缺陷修复。
 - 评分器识别有限的 Get-Content 和 cat 形式。CLI 的 exec 包装事件必须有对应的命令数量支持。无法识别的命令、缺失标记和额外工具均导致失败。其他等价命令也可能被保守判为失败。轨迹核查是事后检测，不能用于拦截工具调用。
+
+## 结果解读
+
+每个模型的 `summary` 分开统计题数和会话数。答案正确数 `correct` 对照 `questions`。以下会话指标对照 `sessions`，执行或解析异常计入 `errors`，不计作成功。
+
+- `required_reads` 统计有效命令覆盖全部必读文件的会话。无必读文件时无需读取。`exact_reads` 还要求没有额外读取，允许协议指定的可选文件。
+- `extra_reads` 是出现额外读取的会话数，`repeat_reads` 是重复读取次数。`passed` 仍要求答案和完整证据都通过。额外读取与判断错误分列，严格判定及退出码不变。
+- 真实结果应注明客户端、请求模型和启动方式。额外调整推理参数、工具或宿主配置的实验单列，不能代替发行包默认命令的结果。
 
 ## 边界
 

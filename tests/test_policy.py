@@ -21,13 +21,13 @@ class Layers(unittest.TestCase):
 
     def test_legacy_single_policy_vectors(self):
         team = load_json(ROOT / "examples/team.json")
-        for version in ("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0"):
+        for version in ("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", "0.8.0"):
             for case in load_json(ROOT / "tests/cases.json"):
                 with self.subTest(version=version, case=case["id"]):
                     self.assertEqual(decide({**team, "version": version}, case["input"]), case["expected"])
 
     def test_layered_upgrade_preserves_limits(self):
-        for version in ("0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", "0.8.0"):
+        for version in ("0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", "0.8.0", "0.9.0"):
             with self.subTest(version=version):
                 self.profile["base"]["version"] = version
                 self.assertEqual(self.decision(), "HANDOFF")

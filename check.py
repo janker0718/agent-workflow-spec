@@ -1,11 +1,11 @@
-"""Offline reference for the single-action subset of Agent Workflow Spec 0.8.0."""
+"""Offline reference for the single-action subset of Agent Workflow Spec 0.9.0."""
 import argparse
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.8.0"
-LAYER_VERSIONS = ("0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", VERSION)
+VERSION = "0.9.0"
+LAYER_VERSIONS = ("0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", "0.8.0", VERSION)
 POLICY_VERSIONS = ("0.1.0", "0.2.0", *LAYER_VERSIONS)
 FULL = {"push", "merge", "build", "deploy", "verify", "repair", "create_fixture", "query"}
 ACTIONS = FULL | {"replay", "edit_existing", "configure", "notify", "force_push", "bulk"}

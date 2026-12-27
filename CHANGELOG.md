@@ -1,5 +1,13 @@
 # 变更记录 / Changelog
 
+## 0.9.0 — 项目惯例与按需加载 / Project conventions and on-demand reading
+
+- 对照同一业务域的现行实现，按变化原因判断复用边界。仅本地自测选读工作流。对外访问和授权判断仍需协议。保留旧版策略兼容。
+- Compare active implementations in the same domain and consider why they change before sharing logic. Local self-tests read the workflow module alone. External access and authorization decisions still require the specification. Existing policy formats remain supported.
+
+- 开发中主动验证也要先核对外部副作用。Kit 说明补充私有文件保护。评测按模型分开汇总答案和读取证据。
+- Check for external effects before developer-initiated tests. Kit guidance covers private files. Evaluation reports separate answer and reading metrics per model.
+
 ## 0.8.0 — Java 与设计取舍 / Java and design decisions
 
 - 根据交付时限、规则的预期使用时间和失败代价选择改法。把必要重构限制在受影响的调用路径，避免无关格式调整，保留既有契约和用户未提交的修改。

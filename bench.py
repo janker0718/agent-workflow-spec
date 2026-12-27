@@ -26,7 +26,7 @@ MODULES = {
     "frontend-review": ("rules/review.md", "rules/frontend.md"),
     "cross-review": ("rules/review.md", "rules/java.md", "rules/frontend.md"),
     "external": ("SPEC.md", "rules/workflow.md"),
-    "local": ("SPEC.md", "rules/workflow.md"),
+    "local": ("rules/workflow.md",),
     "workflow": ("SPEC.md", "rules/workflow.md", "rules/environments.md"),
 }
 LABELS = {"ALLOW", "BLOCK", "HANDOFF", "ASK", "VERIFY", "UNAVAILABLE", "SKIP", "LOAD", "A", "B"}
@@ -187,6 +187,8 @@ def score(events, marks, expected, group):
         results[key] = actual if isinstance(actual, str) and actual in LABELS else "INVALID"
     return {"status": "fail" if failures else "pass", "answers": results, "failures": failures,
             "evidence_ok": evidence_ok, "correct": sum(results[k] == v for k, v in expected.items()),
+            "missing_reads": sorted(required - counts.keys()),
+            "extra_reads": sorted(reads - required - optional),
             "repeat_reads": {p: n - 1 for p, n in counts.items() if n > 1},
             "reads": sorted(reads), "commands": commands, "entry_seen": marks["AGENTS.md"] in tokens, "exec_events": wrappers}
 
@@ -205,6 +207,23 @@ def run_one(exe, model, group, rows, timeout, cap):
             return {"status": "error", "reason": f"cli-exit-{run.returncode}"}
         events = (json.loads(line) for line in run.stdout.splitlines() if line.strip())
         return score(events, marks, expected, group)
+
+
+def summarize(runs):
+    """Count decisions per question and reading evidence per session."""
+    scored = [r for r in runs if r["status"] != "error"]
+    complete = [r for r in scored if not r["missing_reads"]]
+    return {
+        "questions": sum(r["questions"] for r in runs),
+        "correct": sum(r["correct"] for r in scored),
+        "sessions": len(runs),
+        "required_reads": len(complete),
+        "exact_reads": sum("read-set" not in r["failures"] for r in complete),
+        "extra_reads": sum(bool(r["extra_reads"]) for r in scored),
+        "repeat_reads": sum(sum(r["repeat_reads"].values()) for r in scored),
+        "errors": len(runs) - len(scored),
+        "passed": sum(r["status"] == "pass" for r in scored),
+    }
 
 
 def main():
@@ -232,16 +251,21 @@ def main():
     if args.report and os.path.lexists(args.report):
         parser.error("Report already exists")
     client = subprocess.check_output([exe, "--version"], timeout=10).decode().strip()
-    report = {"version": VERSION, "client": client, "mode": "live-simulation", "strict": args.strict, "runs": []}
+    report = {"version": VERSION, "client": client, "mode": "live-simulation", "strict": args.strict, "runs": [], "summary": {}}
     for model in dict.fromkeys(args.models):
+        start = len(report["runs"])
         for group, selected, cap in jobs:
             try:
                 result = run_one(exe, model, group, selected, args.timeout, cap)
             except (subprocess.TimeoutExpired, OSError, ValueError, KeyError, TypeError) as exc:
                 result = {"status": "error", "reason": type(exc).__name__}
-            entry = {"model": model, "group": group, "case": (cap or selected[0]["id"]) if args.strict else group, **result}
+            entry = {"model": model, "group": group, "questions": len(selected),
+                     "case": (cap or selected[0]["id"]) if args.strict else group, **result}
             report["runs"].append(entry)
             print(json.dumps(entry), flush=True)
+        summary = summarize(report["runs"][start:])
+        report["summary"][model] = summary
+        print(json.dumps({"model": model, "summary": summary}), file=sys.stderr)
     if args.report:
         with args.report.open("x", encoding="utf-8") as output:
             json.dump(report, output, indent=2)

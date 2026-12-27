@@ -27,6 +27,14 @@ class Lifecycle(unittest.TestCase):
         aw.run(self.root, "uninstall")
         self.assertEqual(self.snapshot(), {Path("AGENTS.md"): b"local\r\nuser note"})
 
+    def test_doctor_reports_file_scope_without_writing(self):
+        aw.run(self.root, "install", "codex")
+        saved = self.snapshot()
+        with patch("builtins.print") as output:
+            self.assertEqual(aw.run(self.root, "doctor"), 0)
+        self.assertIn("fresh client session", output.call_args.args[0])
+        self.assertEqual(self.snapshot(), saved)
+
     def test_dry_run_and_collision(self):
         aw.run(self.root, "install", "agy", True)
         self.assertEqual(list(self.root.iterdir()), [])

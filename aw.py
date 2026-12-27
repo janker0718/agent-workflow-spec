@@ -146,6 +146,7 @@ def plan(root, action, client=None):
                 lf(before[n]) == lf(adapt.public_bytes(n[len(DIR) + 1:])) for n in NAMES
             ), "Same-version package mismatch")
         print(f"OK {client} {meta['version']} | {len(NAMES)} files | latest bundled: {VERSION}")
+        print("Managed files checked. Confirm rule loading in a fresh client session.")
         if "AGENTS.md" in entries and os.path.lexists(root / "AGENTS.override.md"):
             print("Warning: AGENTS.override.md may shadow AGENTS.md")
     elif action == "uninstall":

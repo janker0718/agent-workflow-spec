@@ -1,6 +1,6 @@
 # Agent Workflow Spec
 
-**v0.8.0 · 协议草案 · [MIT](LICENSE)**　简体中文 | [English](README.en.md)
+**v0.9.0 · 协议草案 · [MIT](LICENSE)**　简体中文 | [English](README.en.md)
 
 A portable set of project instructions for coding agents. [Get started in English](README.en.md).
 
@@ -8,12 +8,12 @@ A portable set of project instructions for coding agents. [Get started in Englis
 
 [下载发行包](https://github.com/janker0718/agent-workflow-spec/releases) · [离线体验](#先试一个离线示例) · [接入项目](#接入自己的项目) · [版本记录](CHANGELOG.md)
 
-在 **v0.8.0** 的发行附件中选一个 ZIP。两包使用相同的六份工程规约。
+**快速开始**　已有项目用[受管安装](#接入自己的项目)，先预览再写入。只需 Markdown 可选 [Kit](#空白项目或只想用-markdown)。两包使用相同的六份工程规约。
 
 | 附件 | 用途 |
 |---|---|
-| `agent-workflow-spec-kit-0.8.0.zip` | 手动接入 Markdown，无需 Python |
-| `agent-workflow-spec-0.8.0.zip` | 受管安装、诊断、升级和评测，需要 Python 3.10+ |
+| `agent-workflow-spec-kit-0.9.0.zip` | 手动接入 Markdown，无需 Python |
+| `agent-workflow-spec-0.9.0.zip` | 受管安装、诊断、升级和评测，需要 Python 3.10+ |
 | `SHA256SUMS.txt` | 核对上述两个 ZIP 的 SHA256 |
 
 使用说明和协议提供中英文版本。项目入口、六份工程规约和评测题面使用中文。
@@ -26,8 +26,8 @@ A portable set of project instructions for coding agents. [Get started in Englis
 | 设计 Java 重复写入的修复方案 | [设计](rules/design.md) + [Java](rules/java.md) | 检查并发时的写入结果 |
 | 设计 Java 与前端之间的长 ID 传输 | 设计 + Java + [前端](rules/frontend.md) | 双端约定字符串，避免解析丢失精度 |
 | 只审查前端交互 | [审查](rules/review.md) + 前端 | 报告触发条件和影响，保持只读 |
-| 仅要求自测 | [协议](SPEC.md) + [工作流](rules/workflow.md) | 默认只做本地验证 |
-| 在指定环境构建 | 协议 + 工作流 + [环境](rules/environments.md) | 核对目标、权限和工具能力 |
+| 仅要求自测 | [工作流](rules/workflow.md) | 仅本地验证，发现外部依赖先暂停相关步骤 |
+| 在指定环境构建 | [协议](SPEC.md) + 工作流 + [环境](rules/environments.md) | 核对目标、权限和工具能力 |
 
 本地开发和本地验证无需额外团队策略，仍须遵守本次授权、项目约定和宿主限制。新增入口时优先复用一致的业务判断，交付前检查是否遗漏同步变更的调用方。非平凡实现交付前再按审查规则自检。上表是选读示例，实际读取取决于客户端。真实环境映射和审批信息留在仓库外，按需提供已核准的脱敏事实。
 
@@ -67,6 +67,11 @@ python policy.py --policy examples/layers.json --task examples/task.json
 
 ```sh
 python aw.py install ../my-project --client codex --dry-run
+```
+
+确认预览范围后，再单独执行下面的命令。
+
+```sh
 python aw.py install ../my-project --client codex
 python aw.py doctor ../my-project
 ```
@@ -81,6 +86,8 @@ python aw.py doctor ../my-project
 
 Orca 按实际启动的 Agent 选择入口。安装器向入口追加托管区块，把配套文件放在 `.agent-workflow/`。可公开的项目约定写在标记之外，个人偏好留在私有配置中。只需要一种入口时，显式指定客户端。
 
+例如，可在托管标记外写「使用 Java 17，沿用现有异常映射。列表与导出共用筛选条件。」升级会保留这些项目约定。外部访问、授权判断或范围不明确时，先读协议与工作流。
+
 ### 空白项目或只想用 Markdown
 
 可直接使用轻量 kit，无需 Python。也可在源码目录中导出到一个**尚不存在**的目录。
@@ -89,7 +96,28 @@ Orca 按实际启动的 Agent 选择入口。安装器向入口追加托管区�
 python adapt.py all ./my-kit
 ```
 
-保留对应入口、`SPEC.md`、`LAYERS.md`、`rules/` 和 `LICENSE`。已有同名文件时不要直接覆盖。手工复制的文件由你自行维护，安装器不会自动接管。[客户端接入指南](ADOPTION.md)
+将 Kit 内的文件放在项目根目录。以下为 Codex 示例。Claude Code 使用 `CLAUDE.md` 替代 `AGENTS.md`。按实际客户端保留入口，已有同名文件先比较合并。
+
+```text
+my-project/
+├── AGENTS.md
+├── SPEC.md
+├── LAYERS.md
+├── LICENSE
+└── rules/
+    ├── design.md
+    ├── java.md
+    ├── frontend.md
+    ├── review.md
+    ├── workflow.md
+    └── environments.md
+```
+
+**保留项目原有许可证。** 若根目录已有 `LICENSE`，可将 Kit 的许可证另存为 `LICENSE.agent-workflow`，完整保留版权和许可声明。
+
+手动接入需自行维护，安装器不会自动接管。[客户端接入指南](ADOPTION.md)
+
+**私有策略放在仓库外。** Kit 和安装器不会修改项目的 `.gitignore`。若必须在项目内保存，先[确认忽略规则生效](LAYERS.md)。已跟踪文件不受保护。
 
 ## 验证是否生效
 
@@ -103,12 +131,17 @@ python adapt.py all ./my-kit
 
 ### 升级受管安装
 
-v0.5.1、v0.6.0 和 v0.7.0 可直接升级。先备份项目（含未提交内容、入口和 `.agent-workflow/`），保留旧版源码。手动复制的 Kit 请自行对比合并。
+v0.5.1、v0.6.0、v0.7.0 和 v0.8.0 可直接升级。先备份项目（含未提交内容、入口和 `.agent-workflow/`），保留旧版源码。手动复制的 Kit 请自行对比合并。
 
 进入新版源码中含 `aw.py` 的目录，把 `../my-project` 换成项目根目录。先看预览，确认范围后再更新和诊断。
 
 ```sh
 python aw.py update ../my-project --dry-run
+```
+
+确认预览范围后，再单独执行下面的命令。
+
+```sh
 python aw.py update ../my-project
 python aw.py doctor ../my-project
 ```
@@ -121,6 +154,11 @@ python aw.py doctor ../my-project
 
 ```sh
 python aw.py uninstall ../my-project --dry-run
+```
+
+确认预览范围后，再单独执行下面的命令。
+
+```sh
 python aw.py uninstall ../my-project
 ```
 

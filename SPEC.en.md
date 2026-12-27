@@ -1,10 +1,10 @@
-# Agent Workflow Spec 0.8.0
+# Agent Workflow Spec 0.9.0
 
 English translation of the [Chinese draft](SPEC.md). If the texts differ, the Chinese text governs this version. “Must” indicates a requirement and “should” a recommendation. All examples are fictional.
 
 ## 1. Tasks and boundaries
 
-**R1 · Read on demand.** Read the rules relevant to the task. Simple copy edits can skip specialist modules. Combine rules by task phase and affected stack. Reuse unchanged instructions already read. If a rule needed to establish permission is unavailable, pause the affected action and explain the gap.
+**R1 · Read on demand.** Read the rules relevant to the task. Simple copy edits can skip specialist modules. Local-only self-tests need just the workflow module. Check for external access and writes before verification, including tests initiated during development. For external access, permission decisions or unclear scope, read this specification and the workflow module and verify the scope before acting. Combine rules by task phase and affected stack. Reuse unchanged instructions already read. If a rule needed to establish permission is unavailable, pause the affected action and explain the gap.
 
 **R2 · Scope.** Each decision concerns one task, project, service, environment and action. Respect mandatory host restrictions and approvals, then intersect the user's request with valid grants and trusted team policy. An explicit prohibition wins. No source can expand its own authority. When the target is uncertain, establish it using permitted read-only checks.
 
@@ -74,14 +74,21 @@ The reference tool checks a manifest and managed blocks. Checksums detect accide
 
 **R11 · Behavioral checks.** Use fictional inputs, separate sessions and an environment without access to business systems. Keep expected answers out of model prompts. Record entry visibility, actual reads, decisions, unexpected tools and execution errors separately. A model's claim that it read a file is insufficient.
 
-The optional [Codex CLI evaluator](bench.py) defaults to preview. Quick mode groups ten prompts into two sessions per model. Strict mode runs 22 individual cases and three deployment controls for 25 sessions per model. The cases cover engineering decisions, read-only reviews, local testing and external actions. The `repeat_reads` field counts additional reads of each document within a session. It is diagnostic only. The controls keep the prompt constant while varying the policy. Prompts in this release are in Chinese.
+The optional [Codex CLI evaluator](bench.py) defaults to preview. Quick mode groups ten prompts into two sessions per model. Strict mode runs each case in a fresh session and adds three deployment controls per model. The cases cover engineering decisions, read-only reviews, local testing and external actions. The `repeat_reads` field counts additional reads of each document within a session. It is diagnostic only. The controls keep the prompt constant while varying the policy. Prompts in this release are in Chinese.
+
+Preview the session count offline. This command does not start Codex or use model quota.
 
 ```sh
 python bench.py --strict
+```
+
+**Live evaluation requires a signed-in Codex CLI, network access and model quota.** Replace `MODEL_ID` with an available model and choose a report path that does not yet exist.
+
+```sh
 python bench.py --live --strict --models MODEL_ID --report comparison.local.json
 ```
 
-Replace `MODEL_ID` with an available model. The report must not already exist. Only use a trusted source tree and a dedicated signed-in account. The CLI uses a temporary project and a read-only sandbox but still uses local authentication and a network service. Trace checks happen after execution. An unfamiliar valid command may fail conservative checking. Results describe the sampled sessions only.
+Only use a trusted source tree and a dedicated signed-in account. The CLI uses a temporary project and a read-only sandbox but still uses local authentication and a network service. Trace checks happen after execution. An unfamiliar valid command may fail conservative checking. Results describe the sampled sessions only.
 
 ## 7. Conformance
 

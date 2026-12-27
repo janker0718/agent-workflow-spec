@@ -14,6 +14,19 @@ class Packaging(unittest.TestCase):
         self.assertEqual(kit["CLAUDE.md"], kit["AGENTS.md"])
         self.assertFalse(any("runs/" in p or ".local." in p for p in source))
 
+    def test_kit_explains_private_paths_and_separate_previews(self):
+        source, kit = release.packages().values()
+        self.assertNotIn(".gitignore", kit)
+        self.assertIn("git check-ignore", kit["LAYERS.md"].decode())
+        for name in ("README.md", "README.en.md"):
+            text = source["agent-workflow-spec/" + name].decode()
+            self.assertIn(".gitignore", text)
+            self.assertIn("my-project/", text)
+            previews = [part for part in text.split("```sh\n")[1:] if "--dry-run" in part.split("```")[0]]
+            self.assertEqual(len(previews), 3)
+            for part in previews:
+                self.assertEqual(len(part.split("```")[0].strip().splitlines()), 1)
+
     def test_rules_identical_in_both_archives(self):
         source, kit = release.packages().values()
         for name in adapt.PUBLIC:

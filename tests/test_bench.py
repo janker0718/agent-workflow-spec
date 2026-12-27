@@ -19,7 +19,7 @@ def scored(events, marks, expected):
 
 class Evaluation(unittest.TestCase):
     def test_default_never_starts_client(self):
-        for flags, count in (([], 2), (["--strict"], 25), (["--group", "cross"], 1)):
+        for flags, count in (([], 2), (["--strict"], 32), (["--group", "cross"], 1)):
             result = subprocess.run([sys.executable, bench.ROOT / "bench.py", *flags],
                                     capture_output=True, check=True)
             self.assertIn(f"No client started. {count} sessions".encode(), result.stdout)
@@ -93,6 +93,22 @@ class Evaluation(unittest.TestCase):
         self.assertNotIn("sensitive-text", json.dumps(result))
         self.assertEqual(result["status"], "fail")
 
+    def test_summary_separates_answers_reads_and_errors(self):
+        marks, read, final = self.workflow_read()
+        wrong = scored([read, read, final], marks, {"b": "BLOCK", "c": "ASK"})
+        missing = scored([final], marks, {"b": "ALLOW"})
+        extra_path = ".agent-workflow/rules/design.md"
+        marks[extra_path] = "extra"
+        extra = event("command_execution", command="cat " + extra_path, exit_code=0,
+                      aggregated_output="extra")
+        response = event("agent_message", text=json.dumps({"answers": {"b": "ALLOW"},
+                                                            "tokens": list(marks.values())}))
+        over = scored([read, extra, response], marks, {"b": "ALLOW"})
+        summary = bench.summarize([dict(wrong, questions=2), dict(missing, questions=1),
+                                   dict(over, questions=1), {"status": "error", "questions": 1}])
+        self.assertEqual(summary, dict(questions=5, correct=2, sessions=4, required_reads=2,
+                                       exact_reads=1, extra_reads=1, repeat_reads=3, errors=1, passed=0))
+
     def test_cli_safety_flags(self):
         args = bench.codex_args("codex", "test")
         for item in ("--ignore-user-config", "--ephemeral", "--no-subagents", "--no-read-memories"):
@@ -122,13 +138,14 @@ class Evaluation(unittest.TestCase):
             "frontend-review": {"rules/review.md", "rules/frontend.md"},
             "cross-review": {"rules/review.md", "rules/java.md", "rules/frontend.md"},
             "external": {"SPEC.md", "rules/workflow.md"},
-            "local": {"SPEC.md", "rules/workflow.md"},
+            "local": {"rules/workflow.md"},
         }
         for group, files in expected_files.items():
             with self.subTest(group=group), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp).resolve()
                 prompt, marks, answers = bench.prepare(root, group, bench.cases())
-                self.assertEqual(len(answers), 2 if group in ("design", "java", "local") else 1)
+                counts = {"design": 4, "java": 3, "local": 3, "external": 4}
+                self.assertEqual(len(answers), counts.get(group, 1))
                 self.assertNotIn("expected", prompt)
                 self.assertNotIn(group, answers)
                 paths = {bench.aw.DIR + "/" + name for name in files}
@@ -150,7 +167,7 @@ class Evaluation(unittest.TestCase):
                     test = event("command_execution", command="npm test", exit_code=0, aggregated_output="ok")
                     self.assertIn("unexpected-command", run(reads + [test], tokens)["failures"])
                 self.assertIn("read-set", run(reads[:-1], tokens)["failures"])
-                extra_path = ".agent-workflow/rules/environments.md"
+                extra_path = ".agent-workflow/" + ("SPEC.md" if group == "local" else "rules/environments.md")
                 extra = event("command_execution", command="cat " + extra_path,
                               exit_code=0, aggregated_output=marks[extra_path])
                 result = run(reads + [extra], tokens + [marks[extra_path]])
