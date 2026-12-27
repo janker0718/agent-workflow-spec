@@ -1,10 +1,12 @@
-"""Offline reference for the single-action subset of Agent Workflow Spec 0.5.1."""
+"""Offline reference for the single-action subset of Agent Workflow Spec 0.8.0."""
 import argparse
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.5.1"
+VERSION = "0.8.0"
+LAYER_VERSIONS = ("0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", VERSION)
+POLICY_VERSIONS = ("0.1.0", "0.2.0", *LAYER_VERSIONS)
 FULL = {"push", "merge", "build", "deploy", "verify", "repair", "create_fixture", "query"}
 ACTIONS = FULL | {"replay", "edit_existing", "configure", "notify", "force_push", "bulk"}
 FIELDS = {"target", "action", "intent", "requested", "grants", "deny", "in_scope", "prior_unknown"}
@@ -17,7 +19,7 @@ def action_list(value):
 def valid_policy(team):
     if not isinstance(team, dict) or set(team) != {"version", "targets", "full_actions"}:
         return False
-    if team["version"] not in ("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", VERSION) or not isinstance(team["targets"], dict):
+    if team["version"] not in POLICY_VERSIONS or not isinstance(team["targets"], dict):
         return False
     if not action_list(team["full_actions"]) or not set(team["full_actions"]) <= FULL:
         return False

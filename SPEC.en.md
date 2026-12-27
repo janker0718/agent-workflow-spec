@@ -1,14 +1,14 @@
-# Agent Workflow Spec 0.5.1
+# Agent Workflow Spec 0.8.0
 
 English translation of the [Chinese draft](SPEC.md). If the texts differ, the Chinese text governs this version. “Must” indicates a requirement and “should” a recommendation. All examples are fictional.
 
 ## 1. Tasks and boundaries
 
-**R1 · Read on demand.** Read the rules relevant to the task. Simple copy edits can skip specialist modules. If a rule needed to establish permission is unavailable, pause the affected action and explain the gap.
+**R1 · Read on demand.** Read the rules relevant to the task. Simple copy edits can skip specialist modules. Combine rules by task phase and affected stack. Reuse unchanged instructions already read. If a rule needed to establish permission is unavailable, pause the affected action and explain the gap.
 
 **R2 · Scope.** Each decision concerns one task, project, service, environment and action. Respect mandatory host restrictions and approvals, then intersect the user's request with valid grants and trusted team policy. An explicit prohibition wins. No source can expand its own authority. When the target is uncertain, establish it using permitted read-only checks.
 
-**R3 · Intent.** Distinguish simulation, read-only review, development, local testing, a specific stage and full non-production testing. Mentioning an environment does not request an operation. Treat an unqualified self-test as local. A stage request does not cover writes in adjacent stages. Full testing requires an explicit request and a scope defined by the team.
+**R3 · Intent.** Distinguish simulation, read-only review, development, local testing, a specific stage and full non-production testing. Do not initiate builds or tests during an independent review, a design discussion or a simulation. Ordinary local work and local tests require no additional team policy and remain subject to user authorization, project rules and host restrictions. Mentioning an environment does not request an operation. Treat an unqualified self-test as local. A stage request does not cover writes in adjacent stages. Full testing requires an explicit request and a scope defined by the team.
 
 **R4 · Authorization.** Each production action, including a query, requires explicit authorization for that target and action in the current task. A full non-production grant excludes production, other services and targets, force pushes, configuration changes, changes to existing data, replaying old messages, bulk jobs and external notifications. Separate grants still respect host and project restrictions.
 
@@ -33,7 +33,7 @@ The reference evaluator tests a subset of R2–R6. It accepts normalized facts. 
 | `in_scope` | Project, service, target, data and ownership of the fix have been confirmed |
 | `prior_unknown` | A previous attempt has an unknown result |
 
-Each target defines a Boolean `production`, a string `branch` and `capabilities` mapping actions to `auto`, `manual` or `off`. Missing capabilities default to `off`. Restrict `full_actions` to the supported non-production subset.
+Each target defines a Boolean `production`, a string `branch` and `capabilities` mapping actions to `auto`, `manual` or `off`. The branch is policy metadata. A log query needs no additional branch or artifact version from the user. Missing capabilities default to `off`. Restrict `full_actions` to the supported non-production subset.
 
 Apply the first matching decision.
 
@@ -74,7 +74,7 @@ The reference tool checks a manifest and managed blocks. Checksums detect accide
 
 **R11 · Behavioral checks.** Use fictional inputs, separate sessions and an environment without access to business systems. Keep expected answers out of model prompts. Record entry visibility, actual reads, decisions, unexpected tools and execution errors separately. A model's claim that it read a file is insufficient.
 
-The optional [Codex CLI evaluator](bench.py) defaults to preview. Quick mode groups ten prompts into two sessions per model. Strict mode uses ten individual sessions and three deployment controls. The controls keep the prompt constant while varying the policy. Strict mode costs 13 sessions per model. Prompts in this release are in Chinese.
+The optional [Codex CLI evaluator](bench.py) defaults to preview. Quick mode groups ten prompts into two sessions per model. Strict mode runs 22 individual cases and three deployment controls for 25 sessions per model. The cases cover engineering decisions, read-only reviews, local testing and external actions. The `repeat_reads` field counts additional reads of each document within a session. It is diagnostic only. The controls keep the prompt constant while varying the policy. Prompts in this release are in Chinese.
 
 ```sh
 python bench.py --strict

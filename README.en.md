@@ -1,8 +1,37 @@
 # Agent Workflow Spec
 
-**v0.5.1 · Draft specification · [MIT](LICENSE)**　[简体中文](README.md) | English
+**v0.8.0 · Draft specification · [MIT](LICENSE)**　[简体中文](README.md) | English
 
-Give coding agents the same project instructions for reading rules, checking permissions, handing work to a human and verifying results. Try the same request across clients and compare the evidence.
+Give coding agents a short project entry that points to the engineering rules relevant to each task.
+
+[Download releases](https://github.com/janker0718/agent-workflow-spec/releases) · [Try it offline](#try-it-offline) · [Install](#install-in-an-existing-project) · [Changelog](CHANGELOG.md)
+
+Choose one ZIP from the **v0.8.0** release assets. Both packages contain the same six engineering modules.
+
+| Asset | Use |
+|---|---|
+| `agent-workflow-spec-kit-0.8.0.zip` | Manual Markdown setup without Python |
+| `agent-workflow-spec-0.8.0.zip` | Managed installation, diagnostics, updates and evaluation with Python 3.10+ |
+| `SHA256SUMS.txt` | SHA256 checksums for the two ZIPs above |
+
+The README and specification are available in English and Chinese. The entry files, six engineering modules and evaluation prompts are in Chinese.
+
+## What an agent reads
+
+| Task | Rules | Expected behavior |
+|---|---|---|
+| Shorten a button label | Project entry only | Return the new label |
+| Design a fix for duplicate Java writes | [Design](rules/design.md) + [Java](rules/java.md) | Check the outcome under concurrent writes |
+| Design a Java API for large IDs used by a frontend | Design + Java + [Frontend](rules/frontend.md) | Agree on strings before parsing loses precision |
+| Review a UI interaction | [Review](rules/review.md) + frontend | Report triggers and impact without edits, builds or test runs |
+| Run an unspecified self-test | [Specification](SPEC.md) + [Workflow](rules/workflow.md) | Stay local |
+| Build in a named environment | Specification + workflow + [Environments](rules/environments.md) | Verify the target, approval and capabilities |
+
+Local development and local tests need no additional team policy. Respect the user's scope, project rules and host restrictions. Reuse shared decisions across entry points and check affected callers when rules change. Use the review module before delivering a substantive change. Actual reads depend on the client. Keep real environment mappings and approvals outside the repository. Provide only trusted, redacted facts for the task.
+
+For an urgent billing fix, find affected callers and choose a reversible change that preserves precision checks. Keep recurring decisions shared by multiple callers in the billing module. Name fixed limits near their use and read customer-specific settings through existing configuration.
+
+## Authorization example
 
 > Build this version in staging. Hold off on deployment.
 
@@ -56,7 +85,7 @@ For an empty project, unpack the lightweight kit without installing Python. Alte
 python adapt.py all ./my-kit
 ```
 
-Keep the appropriate entry, `SPEC.md`, `LAYERS.md`, `rules/` and `LICENSE`. Avoid overwriting existing files. Update manual copies yourself. The frozen kit contains Chinese instructions. This repository includes an [English specification and operating guide](SPEC.en.md).
+Keep the appropriate entry, `SPEC.md`, `LAYERS.md`, `rules/` and `LICENSE`. Avoid overwriting existing files. Update manual copies yourself. This repository includes an [English specification and operating guide](SPEC.en.md).
 
 ## Check behavior in a fresh session
 
@@ -66,17 +95,31 @@ Look for reads of the specification, workflow and environment rules, then a hand
 
 ## Update, uninstall and customize
 
-Run the following from the newer source directory. Remove `--dry-run` from the final command to uninstall after review.
+### Update a managed installation
+
+You can upgrade directly from v0.5.1, v0.6.0 or v0.7.0. Back up the project, including uncommitted work, the entry files and `.agent-workflow/`. Keep the old source package. Compare and merge manual kit copies yourself.
+
+Run these commands from the new directory containing `aw.py`. Replace `../my-project` with the project root. Review the preview before applying the update, then run the diagnostic.
 
 ```sh
 python aw.py update ../my-project --dry-run
 python aw.py update ../my-project
-python aw.py uninstall ../my-project --dry-run
+python aw.py doctor ../my-project
 ```
 
-If a managed file changed, save the diff and restore the original managed text before retrying. The installer preserves untracked files. Back up the project before making changes.
+**Conflicts and rollback**  If managed content has changed, save the diff and restore the original managed text before retrying. The tool rejects direct downgrades. To roll back, save any work done since the update, restore the entry files and the entire managed directory from the backup, then run `doctor` from the old source directory.
 
-- [Optional modules](rules/) cover design, Java, frontend development, review, workflows and environment decisions.
+### Uninstall
+
+Run the preview first. Run the second command only if you want to uninstall. The installer preserves files outside its managed set and content outside the marked entry blocks.
+
+```sh
+python aw.py uninstall ../my-project --dry-run
+python aw.py uninstall ../my-project
+```
+
+### Customization and evaluation
+
 - Keep real policies outside version control. Supply only reviewed, redacted facts. Examples grant no permissions.
 - Run `python bench.py --strict` for an offline preview. Live evaluation uses a signed-in Codex CLI and consumes quota. Use a dedicated test environment with trusted inputs. See [evaluation details in English](SPEC.en.md#evaluation).
 

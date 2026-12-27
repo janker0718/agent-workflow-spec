@@ -2,7 +2,7 @@
 
 ## 中文
 
-请优先针对最新公开版本报告问题，目前打包版本为 v0.5.1。旧草案请注明版本和复现差异。
+请优先针对最新公开版本报告问题，目前打包版本为 v0.8.0。旧草案请注明版本和复现差异。
 
 - 如仓库已启用私密漏洞报告，请在 **Security → Advisories → Report a vulnerability** 提交。若没有此入口，请仅在普通 Issue 中请求维护者提供私密渠道，勿披露细节。
 - 提供版本、操作系统、最小虚构样例、预期行为和影响。请勿上传凭据、个人路径、完整日志、真实策略或客户数据。只在自己有权测试的隔离环境中验证。
@@ -12,7 +12,7 @@
 
 ## English
 
-Please report issues against the latest public version. This package is v0.5.1. If using an older draft, include the exact version and differences.
+Please report issues against the latest public version. This package is v0.8.0. If using an older draft, include the exact version and differences.
 
 - Use **Security → Advisories → Report a vulnerability** when private reporting is enabled. If unavailable, open a public issue only to request a private channel. Withhold sensitive details.
 - Include the version, OS, a minimal fictional example, expected behavior and impact. Omit credentials, personal paths, raw logs, real policies and customer data. Test only in authorized, isolated environments.

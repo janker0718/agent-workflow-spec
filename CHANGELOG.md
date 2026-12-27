@@ -1,5 +1,31 @@
 # 变更记录 / Changelog
 
+## 0.8.0 — Java 与设计取舍 / Java and design decisions
+
+- 根据交付时限、规则的预期使用时间和失败代价选择改法。把必要重构限制在受影响的调用路径，避免无关格式调整，保留既有契约和用户未提交的修改。
+- Java 规约明确固定业务阈值的命名、配置归属和参数对象的取舍。独立跨栈审查的接入示例与严格评测保持一致。
+- 相比 v0.7.0，入口、选读方式和授权规则不变。支持从 v0.5.1、v0.6.0 和 v0.7.0 直接升级受管安装。
+
+- Choose changes based on urgency, expected lifetime and failure cost. Limit refactoring to affected paths, avoid unrelated formatting, and preserve existing contracts and uncommitted work.
+- Java guidance covers named business thresholds, configuration and parameter objects. The cross-stack review example now matches the strict evaluation.
+- Entry points, rule selection and authorization are unchanged from v0.7.0. Managed installations can upgrade directly from v0.5.1, v0.6.0 and v0.7.0.
+
+## 0.7.0 — 增量开发与维护 / Maintaining existing code
+
+- 设计规约明确何时共用判断、如何复用单笔业务规则和简化主流程。审查时核对需要同步调整的入口和应保留的差异。
+- 入口和六份规约的选读方式不变。继续支持 v0.6.0 策略与受管升级。
+
+The design and review modules cover shared decisions, batch operations and changes across callers. The entry point and loading rules remain unchanged. Managed projects and policies from v0.6.0 remain supported.
+
+## 0.6.0 — 按需使用工程规约 / Engineering rules on demand
+
+- 六份规则补充设计取舍、并发写入、前端竞态、审查证据、修复回归和人工交接。普通文案无需加载专项文件。
+- 入口按任务和技术栈选读。完整包与轻量包使用相同正文，私有映射和授权继续由使用方保管。
+- 区分只读审查与执行验证。外部操作按动作核对授权，本地开发无需额外团队策略。
+- 严格评测覆盖 25 个场景，重复读取仅作诊断。快速模式保持两次会话。兼容 0.5.1 单层与分层策略，受管安装可用新版工具原地升级。
+
+The six modules now cover concrete failure cases and review evidence. Both packages share the same rules. Private policy stays outside the distribution. Review stays read-only. External actions require scoped authorization. Local work needs no extra team policy. Strict evaluation covers 25 sessions and reports repeated reads for diagnosis. Quick mode still uses two. Existing 0.5.1 policies and managed installations remain supported.
+
 ## 0.5.1 — 开源发行包 / Open-source distribution
 
 - 安装只检查选定入口，支持换行符转换和卸载保留未知文件后重装。保留旧版策略兼容性。

@@ -46,7 +46,7 @@ def validate(files):
     versions = [files["SPEC.md"].decode().splitlines()[0].split()[-1],
                 json.loads(files["examples/team.json"])["version"],
                 json.loads(files["examples/layers.json"])["base"]["version"]]
-    for name in ("README.md", "README.en.md", "CHANGELOG.md", "check.py"):
+    for name in ("README.md", "README.en.md", "SPEC.en.md", "CHANGELOG.md", "check.py"):
         match = re.search(rb"\d+\.\d+\.\d+", files[name])
         if not match:
             raise ValueError(f"Missing version in {name}")

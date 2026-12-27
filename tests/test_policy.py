@@ -21,10 +21,19 @@ class Layers(unittest.TestCase):
 
     def test_legacy_single_policy_vectors(self):
         team = load_json(ROOT / "examples/team.json")
-        for version in ("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"):
+        for version in ("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0"):
             for case in load_json(ROOT / "tests/cases.json"):
                 with self.subTest(version=version, case=case["id"]):
                     self.assertEqual(decide({**team, "version": version}, case["input"]), case["expected"])
+
+    def test_layered_upgrade_preserves_limits(self):
+        for version in ("0.3.0", "0.4.0", "0.5.0", "0.5.1", "0.6.0", "0.7.0", "0.8.0"):
+            with self.subTest(version=version):
+                self.profile["base"]["version"] = version
+                self.assertEqual(self.decision(), "HANDOFF")
+                self.assertEqual(self.decision(action="build"), "ALLOW")
+                self.assertEqual(self.decision(target="live"), "ASK")
+                self.assertEqual(self.decision(deny=["deploy"]), "BLOCK")
 
     def test_duplicate_keys_and_missing_policy(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -83,6 +92,15 @@ class Layers(unittest.TestCase):
                                        requested=["deploy"], grants=["query"]), "ASK")
         self.assertEqual(self.decision(prior_unknown=True), "VERIFY")
         self.assertEqual(self.decision(in_scope=False), "BLOCK")
+
+    def test_production_query_is_scoped_to_the_action(self):
+        query = dict(target="live", action="query", intent="stage", requested=["query"])
+        self.assertEqual(self.decision(**query, grants=[]), "ASK")
+        self.assertEqual(self.decision(**query, grants=["deploy"]), "ASK")
+        self.assertEqual(self.decision(**query, grants=["query"]), "ALLOW")
+        self.assertEqual(self.decision(**query, grants=["query"], deny=["query"]), "BLOCK")
+        self.layers["team"]["limits"]["live"] = {"query": "manual"}
+        self.assertEqual(self.decision(**query, grants=["query"]), "HANDOFF")
 
     def test_invalid_layers(self):
         for bad in ({"grants": ["deploy"]}, {"production": False}, {"targets": {}},

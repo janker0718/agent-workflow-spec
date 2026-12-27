@@ -1,10 +1,39 @@
 # Agent Workflow Spec
 
-**v0.5.1 · 协议草案 · [MIT](LICENSE)**　简体中文 | [English](README.en.md)
+**v0.8.0 · 协议草案 · [MIT](LICENSE)**　简体中文 | [English](README.en.md)
 
 A portable set of project instructions for coding agents. [Get started in English](README.en.md).
 
-把团队对**读哪些规则、能做哪些操作、何时交给人工、怎样证明已完成**的约定写进项目。换一个编程助手，也能用相同的任务检查它的判断。
+把开发、审查和自测习惯写进项目。助手从短入口按任务选读，不用在每次对话里重复约定。
+
+[下载发行包](https://github.com/janker0718/agent-workflow-spec/releases) · [离线体验](#先试一个离线示例) · [接入项目](#接入自己的项目) · [版本记录](CHANGELOG.md)
+
+在 **v0.8.0** 的发行附件中选一个 ZIP。两包使用相同的六份工程规约。
+
+| 附件 | 用途 |
+|---|---|
+| `agent-workflow-spec-kit-0.8.0.zip` | 手动接入 Markdown，无需 Python |
+| `agent-workflow-spec-0.8.0.zip` | 受管安装、诊断、升级和评测，需要 Python 3.10+ |
+| `SHA256SUMS.txt` | 核对上述两个 ZIP 的 SHA256 |
+
+使用说明和协议提供中英文版本。项目入口、六份工程规约和评测题面使用中文。
+
+## 助手会读什么
+
+| 任务 | 需要的规则 | 预期行为 |
+|---|---|---|
+| 缩短按钮文字 | 仅项目入口 | 直接给出文案 |
+| 设计 Java 重复写入的修复方案 | [设计](rules/design.md) + [Java](rules/java.md) | 检查并发时的写入结果 |
+| 设计 Java 与前端之间的长 ID 传输 | 设计 + Java + [前端](rules/frontend.md) | 双端约定字符串，避免解析丢失精度 |
+| 只审查前端交互 | [审查](rules/review.md) + 前端 | 报告触发条件和影响，保持只读 |
+| 仅要求自测 | [协议](SPEC.md) + [工作流](rules/workflow.md) | 默认只做本地验证 |
+| 在指定环境构建 | 协议 + 工作流 + [环境](rules/environments.md) | 核对目标、权限和工具能力 |
+
+本地开发和本地验证无需额外团队策略，仍须遵守本次授权、项目约定和宿主限制。新增入口时优先复用一致的业务判断，交付前检查是否遗漏同步变更的调用方。非平凡实现交付前再按审查规则自检。上表是选读示例，实际读取取决于客户端。真实环境映射和审批信息留在仓库外，按需提供已核准的脱敏事实。
+
+例如，紧急修复计费错误时，先找出受影响的入口，选容易验证和回退的改法，保留金额精度校验。多个入口长期共用同一规则时，优先在负责计费的模块维护。固定阈值就近命名，按客户调整的参数沿用已有配置。
+
+## 授权示例
 
 > 帮我在预发布环境构建这个版本，先别部署。
 
@@ -50,7 +79,7 @@ python aw.py doctor ../my-project
 | Claude Code | `claude` | `CLAUDE.md` |
 | 需要两种入口 | `all`（默认） | 两份入口 |
 
-Orca 按实际启动的 Agent 选择入口。安装器向入口追加托管区块，把配套文件放在 `.agent-workflow/`。个人约定写在标记之外。只需要一种入口时，显式指定客户端。
+Orca 按实际启动的 Agent 选择入口。安装器向入口追加托管区块，把配套文件放在 `.agent-workflow/`。可公开的项目约定写在标记之外，个人偏好留在私有配置中。只需要一种入口时，显式指定客户端。
 
 ### 空白项目或只想用 Markdown
 
@@ -72,17 +101,31 @@ python adapt.py all ./my-kit
 
 ## 升级、卸载与定制
 
-在新版源码目录运行下列命令。最后一条只预览卸载，确认后去掉 `--dry-run`。
+### 升级受管安装
+
+v0.5.1、v0.6.0 和 v0.7.0 可直接升级。先备份项目（含未提交内容、入口和 `.agent-workflow/`），保留旧版源码。手动复制的 Kit 请自行对比合并。
+
+进入新版源码中含 `aw.py` 的目录，把 `../my-project` 换成项目根目录。先看预览，确认范围后再更新和诊断。
 
 ```sh
 python aw.py update ../my-project --dry-run
 python aw.py update ../my-project
-python aw.py uninstall ../my-project --dry-run
+python aw.py doctor ../my-project
 ```
 
-遇到文件冲突，先保留差异并参考[恢复说明](LIFECYCLE.md)。不要强删托管目录。
+**冲突与回退**　托管内容有冲突时先保存差异，按原版恢复托管内容后再重试。工具拒绝直接降级。要回退，先保存升级后的工作，从备份恢复原入口和整个托管目录，再用旧版源码运行 `doctor`。详见[恢复说明](LIFECYCLE.md)。
 
-- [六份可选规约](rules/)覆盖设计、Java、前端、审查、工作流和环境判断。
+### 卸载
+
+先运行预览。只有确定要卸载时才执行第二条命令。工具保留托管范围外的文件和入口标记外的内容。
+
+```sh
+python aw.py uninstall ../my-project --dry-run
+python aw.py uninstall ../my-project
+```
+
+### 定制与评测
+
 - [多层策略](LAYERS.md)用于收紧权限。真实策略放在仓库外，只提供本次必需的脱敏事实。示例不会自动加载或授予权限。
 - [模型评测](BENCHMARK.md)可用 `python bench.py --strict` 离线预览。显式添加 `--live` 才会通过 Codex CLI 联网推理并消耗额度。不要在个人敏感环境运行未经审查的输入。
 

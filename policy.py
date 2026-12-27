@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from check import ACTIONS, FULL, VERSION, action_list, decide, valid_policy
+from check import ACTIONS, FULL, LAYER_VERSIONS, VERSION, action_list, decide, valid_policy
 
 ORDER = ("team", "personal", "project")
 RANK = ("off", "manual", "auto")
@@ -31,7 +31,7 @@ def require(condition):
 def resolve(profile):
     require(isinstance(profile, dict) and set(profile) == {"base", "layers"})
     base, layers = profile["base"], profile["layers"]
-    require(valid_policy(base) and base["version"] in ("0.3.0", "0.4.0", "0.5.0", VERSION))
+    require(valid_policy(base) and base["version"] in LAYER_VERSIONS)
     require(isinstance(layers, dict) and set(layers) <= set(ORDER))
     # Never modify the trusted input, even when a later layer is invalid.
     targets = {k: {**v, "capabilities": v["capabilities"].copy()}
